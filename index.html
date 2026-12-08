@@ -4,20 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TOKEN-LAB — Break OAuth 2.1, PKCE &amp; JWT before production does</title>
-  <meta name="description" content="Zero-dependency OAuth 2.1, PKCE, DPoP, and JWT exploit sandbox powered by native browser Web Crypto API. Test live attacks in the browser or run the 192 KB Windows desktop binary.">
+  <meta name="description" content="Zero-dependency OAuth 2.1, PKCE, DPoP, and JWT exploit sandbox powered by native browser Web Crypto API. Test live attacks in the browser or run the 194 KB Windows desktop binary.">
   <link rel="canonical" href="https://token-lab-gamma.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://token-lab-gamma.vercel.app/">
   <meta property="og:site_name" content="TOKEN-LAB">
   <meta property="og:title" content="TOKEN-LAB — Break OAuth 2.1, PKCE &amp; JWT before production does">
-  <meta property="og:description" content="10 live Web Crypto OAuth 2.1, PKCE, DPoP &amp; JWT exploit scenarios, 9 RFC 9700 controls, External JWT Auditor, and a 192 KB Windows desktop binary.">
+  <meta property="og:description" content="10 live Web Crypto OAuth 2.1, PKCE, DPoP &amp; JWT exploit scenarios, 9 RFC 9700 controls, External JWT Auditor, and a 194 KB Windows desktop binary.">
   <meta property="og:image" content="https://token-lab-gamma.vercel.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="TOKEN-LAB Editorial Security Blueprint preview showing live Web Crypto BREACHED and BLOCKED verdict traces">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="TOKEN-LAB — Break OAuth 2.1, PKCE &amp; JWT before production does">
-  <meta name="twitter:description" content="10 live Web Crypto OAuth 2.1, PKCE, DPoP &amp; JWT exploit scenarios, 9 RFC controls, and a 192 KB Windows desktop binary.">
+  <meta name="twitter:description" content="10 live Web Crypto OAuth 2.1, PKCE, DPoP &amp; JWT exploit scenarios, 9 RFC controls, and a 194 KB Windows desktop binary.">
   <meta name="twitter:image" content="https://token-lab-gamma.vercel.app/og-image.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23131211'/%3E%3Crect x='1' y='1' width='30' height='30' fill='none' stroke='%23EAE4DC' stroke-width='2'/%3E%3Cpath d='M6 11h8v10H6zm8 3h11v4H14zm5 4h2v4h-2zm4 0h2v5h-2z' fill='%23CE5E32'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="landing.css">
   <script defer src="crypto.js"></script>
   <script defer src="protocol.js"></script>
+  <script defer src="ui-shared.js"></script>
   <script defer src="landing.js"></script>
 </head>
 <body>
@@ -68,7 +69,7 @@
 
           <div class="cta-row">
             <a href="app.html" class="btn btn-primary">Launch live sandbox</a>
-            <a href="https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe" class="btn">Download Windows .exe (192 KB)</a>
+            <a href="https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe" class="btn">Download Windows .exe (194 KB)</a>
           </div>
 
           <div id="telemetry-strip" class="telemetry-strip mono" aria-label="Cryptographic runtime facts">
@@ -304,7 +305,7 @@
     <section id="download" class="band">
       <div class="shell download-grid">
         <div data-reveal-item data-reveal-wave="1">
-          <h2 class="section-title">Run offline as a 192 KB Windows binary.</h2>
+          <h2 class="section-title">Run offline as a 194 KB Windows binary.</h2>
           <p class="section-sub">
             TOKEN-LAB.exe embeds all HTML, CSS, and Web Crypto JavaScript in a standalone .NET launcher serving only loopback HTTP in an isolated Edge or Chrome app window with zero telemetry.
           </p>
@@ -330,7 +331,7 @@
               <span id="copy-hash-label">Copy SHA-256</span>
             </button>
           </div>
-          <code id="exe-sha256" class="mono verify-code">F2D45493ECED78D5015C3404FC1742DF32AF8FE57B54A2C6A3B685EBF204DF2B</code>
+          <code id="exe-sha256" class="mono verify-code">C8968C7A496D0A0108D59652061DD77CB1D3270DB8015710F645CE356EF18B92</code>
           <pre class="mono verify-cmd">Get-FileHash TOKEN-LAB.exe -Algorithm SHA256</pre>
           <p class="verify-note">
             Unsigned open-source binary: Windows SmartScreen may ask for confirmation on first run (More info → Run anyway), or build locally with <code>.\build-exe.ps1</code>.

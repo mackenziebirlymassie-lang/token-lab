@@ -29,6 +29,7 @@ $OutExe = Join-Path $Root "dist\TOKEN-LAB.exe"
   /resource:style.css,style.css `
   /resource:crypto.js,crypto.js `
   /resource:protocol.js,protocol.js `
+  /resource:ui-shared.js,ui-shared.js `
   /resource:app.js,app.js `
   desktop\Program.cs
 

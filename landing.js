@@ -2,29 +2,8 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const reducedMotionQuery = root.matchMedia
-    ? root.matchMedia("(prefers-reduced-motion: reduce)")
-    : { matches: false };
-
-  function prefersReducedMotion() {
-    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
-  }
-
-  function safeGet(k) {
-    try { return root.localStorage.getItem(k); } catch (_) { return null; }
-  }
-
-  function safeSet(k, v) {
-    try { root.localStorage.setItem(k, v); } catch (_) {}
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  const UI = root.TokenLab && root.TokenLab.UI;
+  const { safeGet, escapeHtml, prefersReducedMotion } = UI;
 
   function formatActor(id) {
     const map = {
@@ -101,26 +80,10 @@
   function initThemeToggle() {
     const btn = $("btn-theme-toggle");
     if (!btn) return;
-    function apply(theme, suppressTransitions) {
-      const t = theme === "light" ? "light" : "dark";
-      if (suppressTransitions) {
-        document.documentElement.setAttribute("data-theme-switching", "true");
-      }
-      document.documentElement.setAttribute("data-theme", t);
-      btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
-      btn.setAttribute("aria-pressed", String(t === "light"));
-      safeSet("tokenlab.theme", t);
-      if (suppressTransitions) {
-        void document.body.offsetHeight;
-        requestAnimationFrame(() => {
-          document.documentElement.removeAttribute("data-theme-switching");
-        });
-      }
-    }
-    apply(safeGet("tokenlab.theme") || "dark", false);
+    UI.applyTheme(safeGet("tokenlab.theme") || "dark", btn, false);
     btn.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");
-      apply(current === "dark" ? "light" : "dark", true);
+      UI.applyTheme(current === "dark" ? "light" : "dark", btn, true);
     });
   }
 

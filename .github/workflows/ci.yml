@@ -8,7 +8,7 @@ on:
 
 jobs:
   self-test:
-    name: Web Crypto 38-Check Matrix & CSS Lint
+    name: Web Crypto 38-Check Matrix, CSS Lint & Browser Smoke
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +46,8 @@ jobs:
               process.exit(1);
             });
           '
+      - name: Run headless Chrome CSP & UI smoke test
+        run: node scripts/smoke-browser.mjs
 
   windows-exe:
     name: Build & Self-Check Windows Executable

@@ -6,7 +6,7 @@ Zero-dependency, browser-native **OAuth 2.0 / 2.1, PKCE, DPoP, and JWT exploit s
 
 - **Live Site:** [https://token-lab-gamma.vercel.app](https://token-lab-gamma.vercel.app) ([/sandbox](https://token-lab-gamma.vercel.app/sandbox))
 - **Offline / Portable:** Open `index.html` or `app.html` directly via `file://` or any static host.
-- **Windows Desktop Executable:** Download the standalone 192 KB `TOKEN-LAB.exe` from [GitHub Releases](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest) or build from source.
+- **Windows Desktop Executable:** Download the standalone 194 KB `TOKEN-LAB.exe` from [GitHub Releases](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest) or build from source.
 
 ## Features
 
@@ -28,8 +28,8 @@ Zero-dependency, browser-native **OAuth 2.0 / 2.1, PKCE, DPoP, and JWT exploit s
 
 ## Windows `.exe` Download & Build
 
-- **Download:** [`TOKEN-LAB.exe` (v1.2.0, 192 KB)](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe)
-  - SHA-256: `F2D45493ECED78D5015C3404FC1742DF32AF8FE57B54A2C6A3B685EBF204DF2B`
+- **Download:** [`TOKEN-LAB.exe` (v1.2.0, 194 KB)](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe)
+  - SHA-256: `C8968C7A496D0A0108D59652061DD77CB1D3270DB8015710F645CE356EF18B92`
   - Verify in PowerShell: `Get-FileHash TOKEN-LAB.exe -Algorithm SHA256`
 - **Build from Source (Windows `.NET Framework 4.x` + Node):**
   ```powershell
@@ -62,7 +62,10 @@ console.log(`${report.passed}/${report.total} passed`, report);
 ├── style.css           # Workbench styles (dark + WCAG AA light theme)
 ├── crypto.js           # Web Crypto engine & External JWT Auditor
 ├── protocol.js         # Virtual OAuth/RS/AS bus, 10 exploits, 38-check suite
+├── ui-shared.js        # Shared storage, HTML escaping & theme helper
 ├── app.js              # UI controller, SVG swimlane, JWT editor, #config links
+├── scripts/
+│   └── smoke-browser.mjs # Headless Chrome CSP, UI, contrast & 38-check smoke suite
 ├── build-exe.ps1       # Compiles dist/TOKEN-LAB.exe via built-in csc.exe
 ├── desktop/
 │   ├── Program.cs      # Embedded loopback HTTP server & app-window launcher

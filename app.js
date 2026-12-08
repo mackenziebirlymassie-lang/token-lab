@@ -4,6 +4,8 @@
   const TL = root.TokenLab;
   const C = TL.Crypto;
   const P = TL.Protocol;
+  const UI = TL.UI;
+  const { safeGet: safeStorageGet, escapeHtml, prefersReducedMotion } = UI;
 
   const $ = (id) => document.getElementById(id);
   const textEncoder = new TextEncoder();
@@ -66,54 +68,8 @@
     scenarioRefs: {}
   };
 
-  const reducedMotionQuery = root.matchMedia
-    ? root.matchMedia("(prefers-reduced-motion: reduce)")
-    : { matches: false };
-
-  function prefersReducedMotion() {
-    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
-  }
-
-  function safeStorageGet(key) {
-    try {
-      return root.localStorage.getItem(key);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function safeStorageSet(key, val) {
-    try {
-      root.localStorage.setItem(key, val);
-    } catch (_) {
-      // Ignore restricted file:// storage errors.
-    }
-  }
-
   function applyTheme(theme, suppressTransitions) {
-    const t = theme === "light" ? "light" : "dark";
-    if (suppressTransitions) {
-      document.documentElement.setAttribute("data-theme-switching", "true");
-    }
-    document.documentElement.setAttribute("data-theme", t);
-    const btn = $("btn-theme-toggle");
-    btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
-    btn.setAttribute("aria-pressed", String(t === "light"));
-    safeStorageSet("tokenlab.theme", t);
-    if (suppressTransitions) {
-      void document.body.offsetHeight;
-      requestAnimationFrame(() => {
-        document.documentElement.removeAttribute("data-theme-switching");
-      });
-    }
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return UI.applyTheme(theme, $("btn-theme-toggle"), suppressTransitions);
   }
 
   function copyText(text, btn) {

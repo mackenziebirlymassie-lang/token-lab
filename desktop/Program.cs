@@ -25,6 +25,9 @@ namespace TokenLabDesktop
 
     internal static class Program
     {
+        private const string LoopbackCsp =
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
+            "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
         private static readonly Dictionary<string, AssetEntry> Assets = new Dictionary<string, AssetEntry>(StringComparer.Ordinal);
         private static volatile bool _running = true;
         private static TcpListener _listener;
@@ -111,6 +114,7 @@ namespace TokenLabDesktop
                 new string[] { "style.css", "text/css; charset=utf-8" },
                 new string[] { "crypto.js", "application/javascript; charset=utf-8" },
                 new string[] { "protocol.js", "application/javascript; charset=utf-8" },
+                new string[] { "ui-shared.js", "application/javascript; charset=utf-8" },
                 new string[] { "app.js", "application/javascript; charset=utf-8" }
             };
 
@@ -244,11 +248,20 @@ namespace TokenLabDesktop
         {
             int len = explicitLength.HasValue ? explicitLength.Value : body.Length;
             string headers = string.Format(
-                "HTTP/1.1 {0} {1}\r\nContent-Type: {2}\r\nContent-Length: {3}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
+                "HTTP/1.1 {0} {1}\r\n" +
+                "Content-Type: {2}\r\n" +
+                "Content-Length: {3}\r\n" +
+                "Cache-Control: no-store\r\n" +
+                "X-Content-Type-Options: nosniff\r\n" +
+                "X-Frame-Options: DENY\r\n" +
+                "Referrer-Policy: no-referrer\r\n" +
+                "Content-Security-Policy: {4}\r\n" +
+                "Connection: close\r\n\r\n",
                 statusCode,
                 statusText,
                 contentType,
-                len
+                len,
+                LoopbackCsp
             );
             byte[] headerBytes = Encoding.ASCII.GetBytes(headers);
             stream.Write(headerBytes, 0, headerBytes.Length);
@@ -331,7 +344,7 @@ namespace TokenLabDesktop
             bool allOk = true;
             try
             {
-                string[] expected = new string[] { "/", "/index.html", "/style.css", "/crypto.js", "/protocol.js", "/app.js", "/favicon.ico" };
+                string[] expected = new string[] { "/", "/index.html", "/style.css", "/crypto.js", "/protocol.js", "/ui-shared.js", "/app.js", "/favicon.ico" };
                 for (int i = 0; i < expected.Length; i++)
                 {
                     string route = expected[i];
@@ -343,7 +356,9 @@ namespace TokenLabDesktop
                         res.GetResponseStream().CopyTo(ms);
                         int actualBytes = (int)ms.Length;
                         int expectedBytes = Assets[route].Bytes.Length;
-                        bool ok = res.StatusCode == HttpStatusCode.OK && actualBytes == expectedBytes && actualBytes > 0;
+                        string csp = res.Headers["Content-Security-Policy"] ?? "";
+                        bool headersOk = res.Headers["X-Content-Type-Options"] == "nosniff" && csp.Contains("script-src 'self'");
+                        bool ok = res.StatusCode == HttpStatusCode.OK && actualBytes == expectedBytes && actualBytes > 0 && headersOk;
                         if (!ok) allOk = false;
                         report.AppendFormat("{0} | GET {1} -> {2} ({3}/{4} bytes){5}",
                             ok ? "PASS" : "FAIL", route, (int)res.StatusCode, actualBytes, expectedBytes, Environment.NewLine);
