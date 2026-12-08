@@ -57,9 +57,12 @@
             <a href="https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe" class="btn">Download Windows .exe (187 KB)</a>
           </div>
 
-          <div class="telemetry-strip mono" aria-label="Cryptographic runtime facts">
+          <div id="telemetry-strip" class="telemetry-strip mono" aria-label="Cryptographic runtime facts">
             <div class="telemetry-cell">
-              <span class="telemetry-key">ACTIVE BROWSER KEYPAIR</span>
+              <span class="telemetry-key telemetry-key-live">
+                <span id="hero-key-dot" class="live-dot" data-ready="false" aria-hidden="true"></span>
+                ACTIVE BROWSER KEYPAIR
+              </span>
               <span id="hero-key-meta" class="telemetry-val">Initializing Web Crypto…</span>
             </div>
             <div class="telemetry-cell">
@@ -79,7 +82,8 @@
               <span class="mono bench-label">LIVE CRYPTO BENCH</span>
               <span id="bench-active-rfc" class="tag mono">RFC 7636</span>
             </div>
-            <div class="bench-tabs" role="tablist" aria-label="Featured exploit demos">
+            <div id="bench-tabs" class="bench-tabs" role="tablist" aria-label="Featured exploit demos">
+              <span class="glide-pill" aria-hidden="true"></span>
               <button type="button" class="tab-btn" role="tab" id="tab-pkce_intercept" data-scenario="pkce_intercept" aria-selected="true" tabindex="0">PKCE theft</button>
               <button type="button" class="tab-btn" role="tab" id="tab-jwt_alg_none" data-scenario="jwt_alg_none" aria-selected="false" tabindex="-1">alg:none</button>
               <button type="button" class="tab-btn" role="tab" id="tab-dpop_replay" data-scenario="dpop_replay" aria-selected="false" tabindex="-1">DPoP replay</button>
@@ -107,10 +111,20 @@
 
           <div id="bench-verdict" class="verdict-bar verdict-breached" aria-live="polite">
             <div class="verdict-top">
-              <span id="verdict-pill" class="status-pill status-breached mono">BREACHED · HTTP 200</span>
+              <span id="verdict-pill" class="status-pill status-breached mono" data-state="breach">
+                <span id="verdict-icon-swap" class="t-icon-swap" data-state="breach" aria-hidden="true">
+                  <svg class="t-icon" data-icon="breach" width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
+                  </svg>
+                  <svg class="t-icon" data-icon="block" width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path d="M3.2 8.5L6.5 11.8L12.8 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
+                  </svg>
+                </span>
+                <span id="verdict-pill-text">BREACHED · HTTP 200</span>
+              </span>
               <span id="verdict-timing" class="mono verdict-meta">Live subtle crypto</span>
             </div>
-            <p id="verdict-summary" class="verdict-summary">
+            <p id="verdict-summary" class="verdict-summary t-text-swap">
               Generating browser RSA-2048 &amp; ECDSA P-256 keys to execute packet trace…
             </p>
           </div>
@@ -133,7 +147,7 @@
 
     <section id="exploits" class="band">
       <div class="shell">
-        <div class="section-header-row">
+        <div class="section-header-row" data-reveal-item data-reveal-wave="1">
           <div>
             <h2 class="section-title">Ten built-in exploits mapped to nine RFC controls.</h2>
             <p class="section-sub">
@@ -141,14 +155,15 @@
             </p>
           </div>
 
-          <div class="filter-group" role="radiogroup" aria-label="Filter exploit scenarios">
+          <div id="filter-group" class="filter-group" role="radiogroup" aria-label="Filter exploit scenarios">
+            <span class="glide-pill" aria-hidden="true"></span>
             <button type="button" class="filter-btn" role="radio" data-filter="all" aria-checked="true">All (10)</button>
             <button type="button" class="filter-btn" role="radio" data-filter="oauth" aria-checked="false">OAuth flows (6)</button>
             <button type="button" class="filter-btn" role="radio" data-filter="token" aria-checked="false">JWT &amp; tokens (4)</button>
           </div>
         </div>
 
-        <dl id="exploit-ledger" class="ledger">
+        <dl id="exploit-ledger" class="ledger" data-reveal-item data-reveal-wave="2">
           <div class="ledger-row" data-group="oauth" data-scenario-id="pkce_intercept">
             <div class="ledger-num mono">01 · RFC 7636</div>
             <div class="ledger-body">
@@ -274,7 +289,7 @@
 
     <section id="download" class="band">
       <div class="shell download-grid">
-        <div>
+        <div data-reveal-item data-reveal-wave="1">
           <h2 class="section-title">Run offline as a 187 KB Windows binary.</h2>
           <p class="section-sub">
             TOKEN-LAB.exe embeds all HTML, CSS, and Web Crypto JavaScript in a standalone .NET launcher serving only loopback HTTP in an isolated Edge or Chrome app window with zero telemetry.
@@ -285,10 +300,21 @@
           </div>
         </div>
 
-        <div class="verify-well">
+        <div class="verify-well" data-reveal-item data-reveal-wave="2">
           <div class="verify-head">
             <span class="mono verify-label">SHA-256 CHECKSUM (TOKEN-LAB.exe)</span>
-            <button id="btn-copy-hash" type="button" class="btn btn-sm">Copy SHA-256</button>
+            <button id="btn-copy-hash" type="button" class="btn btn-sm btn-copy-icon">
+              <span id="copy-icon-swap" class="t-icon-swap" data-state="idle" aria-hidden="true">
+                <svg class="t-icon" data-icon="idle" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <rect x="5" y="5" width="8" height="9" rx="1" stroke="currentColor" stroke-width="1.5"></rect>
+                  <path d="M11 3H4a1 1 0 0 0-1 1v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path>
+                </svg>
+                <svg class="t-icon" data-icon="copied" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.2 8.5L6.5 11.8L12.8 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
+                </svg>
+              </span>
+              <span id="copy-hash-label">Copy SHA-256</span>
+            </button>
           </div>
           <code id="exe-sha256" class="mono verify-code">F7DF5CA599F4F9DFEDB31BD0605709789CFFB4648D2350A5FC10510AAC2A1BAB</code>
           <pre class="mono verify-cmd">Get-FileHash TOKEN-LAB.exe -Algorithm SHA256</pre>
