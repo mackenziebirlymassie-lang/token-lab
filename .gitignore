@@ -1,0 +1,7 @@
+dist/
+desktop/token-lab.ico
+.ui-verification/
+.vercel/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOKEN-LAB — OAuth 2.1, PKCE &amp; JWT Exploit Sandbox</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="crypto.js"></script>
+  <script defer src="protocol.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="insecure-context-banner" class="alert-banner alert-danger" role="alert" hidden>
+    <strong>Web Crypto Unavailable:</strong> <code>window.crypto.subtle</code> is disabled in plain non-localhost HTTP contexts. Open this file via <code>file:///</code>, <code>http://localhost</code>, or <code>https://</code>.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-title">TOKEN-LAB</span>
+      <span class="badge badge-neutral">OAuth 2.1 &amp; JWT Sandbox</span>
+    </div>
+
+    <div class="topbar-telemetry">
+      <div class="keypair-cluster">
+        <span id="keypair-chip" class="mono chip">Initializing Web Crypto…</span>
+        <button id="btn-rotate-keys" type="button" class="btn btn-sm">Rotate Keys</button>
+        <button id="btn-jwks-drawer" type="button" class="btn btn-sm" aria-expanded="false" aria-controls="jwks-drawer">JWKS / PEM</button>
+      </div>
+      <div class="compliance-cluster" aria-live="polite">
+        <span id="compliance-pill" class="badge badge-safe mono">9/9 HARDENED</span>
+        <div class="compliance-track" aria-hidden="true">
+          <div id="compliance-bar" class="compliance-fill" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-preset-hardened" type="button" class="btn btn-sm">Load Hardened</button>
+      <button id="btn-preset-vulnerable" type="button" class="btn btn-sm">Load Vulnerable</button>
+      <button id="btn-guide" type="button" class="btn btn-sm">Guide</button>
+      <button id="btn-theme-toggle" type="button" class="btn btn-sm" aria-pressed="false">Light Mode</button>
+    </div>
+  </header>
+
+  <nav class="mobile-jumpbar" aria-label="Workspace Sections">
+    <a href="#zone-controls" class="jump-link">Controls</a>
+    <a href="#zone-flow" class="jump-link">Flow &amp; Wire</a>
+    <a href="#zone-jwt" class="jump-link">JWT Workbench</a>
+  </nav>
+
+  <main class="workspace-grid">
+    <section id="zone-controls" class="pane pane-left" aria-label="Defense Controls and Exploit Matrix">
+      <div class="pane-section">
+        <div class="section-head">
+          <h2>Defense Controls</h2>
+          <span class="section-sub">9 Policy Switches</span>
+        </div>
+        <div id="defense-list" class="defense-list"></div>
+      </div>
+
+      <div class="pane-section">
+        <div class="section-head">
+          <h2>OAuth Flow Attacks</h2>
+          <span class="section-sub">#1–#4, #7, #9</span>
+        </div>
+        <div id="scenario-list-oauth" class="scenario-list"></div>
+      </div>
+
+      <div class="pane-section">
+        <div class="section-head">
+          <h2>Token &amp; Replay Attacks</h2>
+          <span class="section-sub">#5–#6, #8, #10</span>
+        </div>
+        <div id="scenario-list-token" class="scenario-list"></div>
+      </div>
+    </section>
+
+    <section id="zone-flow" class="pane pane-center" aria-label="Protocol Flow and HTTP Wire Inspector">
+      <div id="verdict-card" class="verdict-card verdict-idle" aria-live="polite">
+        <div class="verdict-main">
+          <div class="verdict-title-row">
+            <span class="badge badge-neutral">READY</span>
+            <h3>Select an exploit scenario or trace a clean OAuth 2.1 login</h3>
+          </div>
+          <p class="verdict-summary">Choose any attack on the left to test current defenses, or step through the baseline PKCE S256 handshake below.</p>
+        </div>
+      </div>
+
+      <div class="flow-toolbar">
+        <div class="flow-buttons">
+          <button id="btn-step-forward" type="button" class="btn btn-primary">Step Forward (0/4)</button>
+          <button id="btn-auto-run" type="button" class="btn">Auto-Run</button>
+          <button id="btn-reset-trace" type="button" class="btn">Reset Trace</button>
+        </div>
+        <div id="step-indicator" class="step-dots mono" aria-label="Protocol Step Progress">Step 0 / 4</div>
+      </div>
+
+      <div class="swimlane-wrap">
+        <svg id="swimlane-svg" viewBox="0 0 760 270" role="img" aria-label="4-Actor OAuth Protocol Swimlane Diagram">
+          <defs>
+            <marker id="arrow-legit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="marker-legit"></path>
+            </marker>
+            <marker id="arrow-intercept" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="marker-intercept"></path>
+            </marker>
+            <marker id="arrow-breach" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="marker-breach"></path>
+            </marker>
+            <marker id="arrow-blocked" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="marker-blocked"></path>
+            </marker>
+          </defs>
+
+          <!-- Actor Columns: Client=95, Attacker=285, Auth=475, Resource=665 -->
+          <g class="actor-nodes">
+            <rect x="20" y="12" width="150" height="36" rx="4" class="actor-box"></rect>
+            <text x="95" y="34" text-anchor="middle" class="actor-label">Client SPA</text>
+            <line x1="95" y1="48" x2="95" y2="258" class="actor-lifeline"></line>
+
+            <rect x="210" y="12" width="150" height="36" rx="4" class="actor-box actor-box-warn"></rect>
+            <text x="285" y="34" text-anchor="middle" class="actor-label">Attacker Proxy</text>
+            <line x1="285" y1="48" x2="285" y2="258" class="actor-lifeline"></line>
+
+            <rect x="400" y="12" width="150" height="36" rx="4" class="actor-box"></rect>
+            <text x="475" y="34" text-anchor="middle" class="actor-label">Auth Server (AS)</text>
+            <line x1="475" y1="48" x2="475" y2="258" class="actor-lifeline"></line>
+
+            <rect x="590" y="12" width="150" height="36" rx="4" class="actor-box"></rect>
+            <text x="665" y="34" text-anchor="middle" class="actor-label">Resource Server</text>
+            <line x1="665" y1="48" x2="665" y2="258" class="actor-lifeline"></line>
+          </g>
+
+          <g id="rogue-idp-badge" hidden>
+            <rect x="218" y="232" width="134" height="22" rx="3" class="rogue-box"></rect>
+            <text x="285" y="247" text-anchor="middle" class="rogue-label">Rogue IdP (evil-idp)</text>
+          </g>
+
+          <g id="swimlane-arrows"></g>
+        </svg>
+      </div>
+
+      <div id="pkce-visualizer" class="pkce-panel" hidden></div>
+
+      <div class="wire-section">
+        <div class="section-head">
+          <h2>HTTP Packet Trace</h2>
+          <span id="wire-count" class="section-sub mono">0 exchanges</span>
+        </div>
+        <div id="wire-log-list" class="wire-log-list">
+          <div class="empty-trace">No packets recorded yet. Select a scenario or press Step Forward.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="zone-jwt" class="pane pane-right" aria-label="Live JWT and Token-Binding Workbench">
+      <div class="section-head">
+        <h2>JWT &amp; Token Workbench</h2>
+        <span id="jwt-byte-len" class="badge badge-neutral mono">0 B</span>
+      </div>
+
+      <div class="jwt-box">
+        <div class="jwt-box-head">
+          <span class="field-label">Color-Coded Token Segments</span>
+          <button id="btn-copy-jwt" type="button" class="btn btn-xs">Copy Token</button>
+        </div>
+        <div id="jwt-segmented-preview" class="jwt-preview mono" aria-label="Color-coded JWT segments"></div>
+        <label for="jwt-raw-input" class="sr-only">Raw JWT Token</label>
+        <textarea id="jwt-raw-input" class="mono editor-textarea editor-raw" rows="3" spellcheck="false" placeholder="Paste or edit raw JWT (header.payload.signature)..."></textarea>
+      </div>
+
+      <div class="status-strip">
+        <div id="jwt-sig-badge" class="status-pill status-neutral" aria-live="polite">NO TOKEN</div>
+        <div class="ttl-cluster">
+          <span id="jwt-ttl-badge" class="status-pill status-neutral mono">TTL --:--</span>
+          <label class="checkbox-inline">
+            <input id="chk-ignore-exp" type="checkbox">
+            <span>Ignore exp</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="jwt-audit-box" class="audit-box" hidden></div>
+
+      <div class="json-editors">
+        <div class="editor-group">
+          <label for="jwt-header-input" class="field-label">Decoded Header (JSON)</label>
+          <textarea id="jwt-header-input" class="mono editor-textarea" rows="4" spellcheck="false"></textarea>
+          <div id="jwt-header-error" class="inline-warn" hidden></div>
+        </div>
+        <div class="editor-group">
+          <label for="jwt-payload-input" class="field-label">Decoded Payload (JSON)</label>
+          <textarea id="jwt-payload-input" class="mono editor-textarea" rows="8" spellcheck="false"></textarea>
+          <div id="jwt-payload-error" class="inline-warn" hidden></div>
+        </div>
+      </div>
+
+      <div class="jwt-actions">
+        <button id="btn-sign-rs256" type="button" class="btn btn-sm">Sign (RS256)</button>
+        <button id="btn-strip-none" type="button" class="btn btn-sm">Strip Sig (alg:none)</button>
+        <button id="btn-sign-hs256" type="button" class="btn btn-sm">Sign w/ Public PEM (HS256)</button>
+        <button id="btn-reissue-token" type="button" class="btn btn-sm">Re-issue Fresh</button>
+      </div>
+
+      <div class="probe-box">
+        <label class="checkbox-inline">
+          <input id="chk-attacker-dpop" type="checkbox">
+          <span>Simulate Attacker DPoP Replay (uses attacker P-256 key)</span>
+        </label>
+        <button id="btn-probe-vault" type="button" class="btn btn-primary btn-block">Send to GET /api/vault</button>
+        <pre id="vault-probe-output" class="mono probe-output" aria-live="polite">Click "Send to GET /api/vault" to test active JWT against Resource Server policy.</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footerbar">
+    <div class="footer-left">
+      <button id="btn-copy-link" type="button" class="btn btn-sm">Copy Lab Link</button>
+      <button id="btn-export-json" type="button" class="btn btn-sm">Export Trace (.json)</button>
+      <button id="btn-import-json" type="button" class="btn btn-sm">Import Trace (.json)</button>
+      <input id="file-import-json" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="footer-right">
+      <button id="btn-run-selftest" type="button" class="btn btn-sm">Run Self-Check (10×3 Matrix)</button>
+      <span id="selftest-summary" class="mono footer-status" aria-live="polite">Not yet run</span>
+    </div>
+  </footer>
+
+  <section id="selftest-drawer" class="selftest-drawer" hidden aria-label="Self-Check Verification Results"></section>
+
+  <aside id="jwks-drawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="jwks-drawer-title">
+    <div class="drawer-header">
+      <h2 id="jwks-drawer-title">AS Public Keys (/.well-known/jwks.json &amp; PEM)</h2>
+      <button id="jwks-close" type="button" class="btn btn-sm">Close (Esc)</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-block">
+        <div class="jwt-box-head">
+          <span class="field-label">JWKS Endpoint Response</span>
+          <button id="btn-copy-jwks" type="button" class="btn btn-xs">Copy JWKS</button>
+        </div>
+        <pre id="jwks-json-view" class="mono code-block"></pre>
+      </div>
+      <div class="drawer-block">
+        <div class="jwt-box-head">
+          <span class="field-label">Canonical SPKI PEM (Shared by HS256 Key Confusion)</span>
+          <button id="btn-copy-pem" type="button" class="btn btn-xs">Copy PEM</button>
+        </div>
+        <pre id="pem-text-view" class="mono code-block"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <div id="walkthrough-popover" class="walkthrough-popover" hidden role="dialog" aria-labelledby="wt-title">
+    <div class="wt-head">
+      <span id="wt-step-label" class="badge badge-neutral mono">STEP 1/4</span>
+      <button id="wt-skip" type="button" class="btn btn-xs">Skip Tour</button>
+    </div>
+    <h3 id="wt-title"></h3>
+    <p id="wt-body"></p>
+    <div class="wt-actions">
+      <button id="wt-prev" type="button" class="btn btn-sm">Back</button>
+      <button id="wt-next" type="button" class="btn btn-primary btn-sm">Next</button>
+    </div>
+  </div>
+</body>
+</html>

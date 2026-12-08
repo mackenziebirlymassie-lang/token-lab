@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOKEN-LAB — Interactive OAuth 2.1, PKCE &amp; JWT Exploit Sandbox</title>
+  <meta name="description" content="Zero-dependency OAuth 2.1, PKCE, DPoP, and JWT exploit sandbox powered by native browser Web Crypto API. Run live online or download the 187 KB standalone Windows desktop app.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23131211'/%3E%3Crect x='1' y='1' width='30' height='30' fill='none' stroke='%23EAE4DC' stroke-width='2'/%3E%3Cpath d='M6 11h8v10H6zm8 3h11v4H14zm5 4h2v4h-2zm4 0h2v5h-2z' fill='%23CE5E32'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="brand-name">TOKEN-LAB</span>
+        <span class="badge mono">v1.2.0</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="app.html" class="nav-link">Live Sandbox</a>
+        <a href="#exploits" class="nav-link">10 Exploits</a>
+        <a href="#download" class="nav-link">Download</a>
+        <a href="https://github.com/mackenziebirlymassie-lang/token-lab" class="nav-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button id="btn-theme-toggle" type="button" class="btn btn-sm" aria-pressed="false">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow mono">ZERO-DEPENDENCY · NATIVE WEB CRYPTO API</span>
+        <h1>Interactive OAuth 2.1, PKCE &amp; JWT Exploit Sandbox</h1>
+        <p class="hero-sub">
+          Execute real RSA-2048, ECDSA P-256 (DPoP), and SHA-256 PKCE flows entirely in your browser, flip individual RFC 9700 defenses on and off, and inspect every wire-level breach and block.
+        </p>
+        <div class="hero-ctas">
+          <a href="app.html" class="btn btn-primary">Launch Live Sandbox →</a>
+          <a href="https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe" class="btn">Download Windows .exe (187 KB)</a>
+        </div>
+        <div class="hero-meta mono">
+          <span>✓ 10 Interactive Attacks</span>
+          <span>✓ 9 RFC Controls</span>
+          <span>✓ Keyless JWT Auditor</span>
+          <span>✓ 38/38 Verified Self-Check</span>
+        </div>
+      </div>
+
+      <div class="preview-card" aria-label="Interactive Swimlane and Defense Diff Preview">
+        <div class="preview-head">
+          <span class="badge badge-danger mono">✕ BREACHED · HTTP 200</span>
+          <span class="mono preview-arrow">→ Enable Defense &amp; Replay →</span>
+          <span class="badge badge-safe mono">✓ BLOCKED · HTTP 400</span>
+        </div>
+        <svg viewBox="0 0 540 190" class="preview-svg" role="img" aria-label="4-Actor Protocol Swimlane Preview">
+          <defs>
+            <marker id="p-legit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="mk-legit"></path>
+            </marker>
+            <marker id="p-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="mk-warn"></path>
+            </marker>
+            <marker id="p-breach" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="mk-breach"></path>
+            </marker>
+          </defs>
+          <rect x="10" y="10" width="110" height="30" rx="4" class="p-actor"></rect>
+          <text x="65" y="29" text-anchor="middle" class="p-label">Client SPA</text>
+          <line x1="65" y1="40" x2="65" y2="180" class="p-life"></line>
+
+          <rect x="145" y="10" width="115" height="30" rx="4" class="p-actor p-actor-warn"></rect>
+          <text x="202" y="29" text-anchor="middle" class="p-label">Attacker Proxy</text>
+          <line x1="202" y1="40" x2="202" y2="180" class="p-life"></line>
+
+          <rect x="285" y="10" width="110" height="30" rx="4" class="p-actor"></rect>
+          <text x="340" y="29" text-anchor="middle" class="p-label">Auth Server</text>
+          <line x1="340" y1="40" x2="340" y2="180" class="p-life"></line>
+
+          <rect x="420" y="10" width="110" height="30" rx="4" class="p-actor"></rect>
+          <text x="475" y="29" text-anchor="middle" class="p-label">Resource API</text>
+          <line x1="475" y1="40" x2="475" y2="180" class="p-life"></line>
+
+          <line x1="65" y1="70" x2="340" y2="70" class="ln-legit" marker-end="url(#p-legit)"></line>
+          <text x="202" y="63" text-anchor="middle" class="p-step">1. GET /authorize (PKCE) → 200</text>
+
+          <line x1="340" y1="104" x2="202" y2="104" class="ln-warn" marker-end="url(#p-warn)"></line>
+          <text x="271" y="97" text-anchor="middle" class="p-step">2. 302 ?code= intercepted</text>
+
+          <line x1="202" y1="138" x2="340" y2="138" class="ln-breach" marker-end="url(#p-breach)"></line>
+          <text x="271" y="131" text-anchor="middle" class="p-step">3. POST /token → 400 invalid_grant</text>
+
+          <line x1="202" y1="170" x2="475" y2="170" class="ln-warn" marker-end="url(#p-warn)"></line>
+          <text x="338" y="163" text-anchor="middle" class="p-step">4. DPoP / JWT / jku verified at RS</text>
+        </svg>
+        <p class="preview-foot">
+          Plus live External JWT Auditor, shareable <code>#config=</code> lab URLs, and rotatable RSA-2048 JWKS/PEM keys.
+        </p>
+      </div>
+    </section>
+
+    <section id="exploits" class="section">
+      <div class="section-head">
+        <h2>10 Built-In Exploit Scenarios &amp; RFC Defenses</h2>
+        <span class="mono section-sub">1:1 POLICY PARITY</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-top"><strong>#1 Authorization Code Interception</strong><span class="badge mono">RFC 7636</span></div>
+          <p>Race the Client to <code>POST /token</code> with a stolen <code>?code=</code>; stopped by PKCE <code>S256</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#2 Legacy Implicit Grant Leak</strong><span class="badge mono">OAuth 2.1</span></div>
+          <p>Exfiltrate <code>#access_token</code> from URL fragments; blocked when <code>response_type=token</code> is disabled.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#3 Loose redirect_uri Exfiltration</strong><span class="badge mono">RFC 9700 §2.1</span></div>
+          <p>Exploit <code>/callback/../../redirect</code> traversal; stopped by raw unnormalized exact matching.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#4 CSRF Account Binding</strong><span class="badge mono">RFC 9700 §4.7</span></div>
+          <p>Force victim browser onto attacker's state-less callback; blocked by cryptographic <code>state</code> binding.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#5 JWT alg: "none" Stripping</strong><span class="badge mono">RFC 8725 §3.1</span></div>
+          <p>Escalate <code>sub</code> to <code>admin_01</code> and strip signature; stopped by strict <code>RS256</code> algorithm pinning.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#6 RS256-to-HS256 Key Confusion</strong><span class="badge mono">RFC 8725 §3.2</span></div>
+          <p>Sign HMAC token using AS public SPKI PEM bytes from JWKS; blocked by algorithm pinning.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#7 IdP Mix-Up Attack</strong><span class="badge mono">RFC 9207</span></div>
+          <p>Trick Client into mailing valid AS code to a rogue IdP; blocked by callback <code>iss</code> verification.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#8 Stolen Bearer Replay vs. DPoP</strong><span class="badge mono">RFC 9449</span></div>
+          <p>Replay stolen token from attacker origin; blocked by ECDSA P-256 <code>cnf.jkt</code> proof binding.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#9 Refresh Token Replay &amp; Rotation</strong><span class="badge mono">RFC 9700 §4.14</span></div>
+          <p>Replay rotated refresh token; reuse detection revokes the entire token family immediately.</p>
+        </div>
+        <div class="card">
+          <div class="card-top"><strong>#10 JWT jku Header Spoofing</strong><span class="badge mono">RFC 8725 §3.10</span></div>
+          <p>Point <code>header.jku</code> at attacker's rogue JWKS; blocked when RS pins the trusted JWKS URI.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="section-head">
+        <h2>Download Standalone Windows Desktop App</h2>
+        <span class="mono section-sub">SINGLE-FILE · 187 KB · ZERO INSTALLER</span>
+      </div>
+      <div class="download-card">
+        <div class="download-main">
+          <p>
+            <strong>TOKEN-LAB.exe</strong> embeds all HTML, CSS, and Web Crypto JavaScript inside a 187 KB executable and serves them over a zero-privilege loopback socket in a clean Edge/Chrome app window.
+          </p>
+          <div class="hero-ctas">
+            <a href="https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe" class="btn btn-primary">Download TOKEN-LAB.exe (v1.2.0)</a>
+            <a href="app.html" class="btn">Open Web Version Instead</a>
+          </div>
+        </div>
+        <div class="hash-box">
+          <div class="hash-head">
+            <span class="mono section-sub">SHA-256 CHECKSUM (TOKEN-LAB.exe)</span>
+            <button id="btn-copy-hash" type="button" class="btn btn-xs">Copy SHA-256</button>
+          </div>
+          <code id="exe-sha256" class="mono hash-code">F7DF5CA599F4F9DFEDB31BD0605709789CFFB4648D2350A5FC10510AAC2A1BAB</code>
+          <pre class="mono code-line">Get-FileHash TOKEN-LAB.exe -Algorithm SHA256</pre>
+          <p class="smartscreen-note">
+            Note: Because this open-source binary is not Authenticode-signed, Windows SmartScreen may show a prompt on first launch (click <em>More info → Run anyway</em>), or compile directly from source via <code>.\build-exe.ps1</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>TOKEN-LAB · MIT License · Pure Web Crypto Sandbox (ephemeral keys only)</span>
+      <div class="footer-links">
+        <a href="app.html">Sandbox</a>
+        <a href="https://github.com/mackenziebirlymassie-lang/token-lab" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/mackenziebirlymassie-lang/token-lab/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+      var btn = document.getElementById("btn-theme-toggle");
+      function apply(theme) {
+        var t = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", t);
+        btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        btn.setAttribute("aria-pressed", String(t === "light"));
+        safeSet("tokenlab.theme", t);
+      }
+      apply(safeGet("tokenlab.theme") || "dark");
+      btn.addEventListener("click", function () {
+        apply(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      var copyBtn = document.getElementById("btn-copy-hash");
+      copyBtn.addEventListener("click", function () {
+        var hash = document.getElementById("exe-sha256").textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(hash).catch(function () {});
+        }
+        copyBtn.textContent = "Copied";
+        setTimeout(function () { copyBtn.textContent = "Copy SHA-256"; }, 900);
+      });
+    })();
+  </script>
+</body>
+</html>
