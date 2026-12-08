@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  self-test:
+    name: Web Crypto 38-Check Matrix & CSS Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run TokenLab.runSelfTest() (38 assertions) & verify CSS transitions
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const vm = require("node:vm");
+            const assert = require("node:assert");
+
+            for (const cssFile of ["landing.css", "style.css"]) {
+              const src = fs.readFileSync(cssFile, "utf8");
+              const bad = src
+                .split(/\r?\n/)
+                .filter((l) => /transition(-property)?\s*:/.test(l))
+                .filter((l) => /\b(all|width|height|top|left)\b/.test(l));
+              assert.strictEqual(bad.length, 0, `${cssFile} forbidden transitions: ${bad.join("; ")}`);
+            }
+
+            vm.runInThisContext(fs.readFileSync("crypto.js", "utf8"), { filename: "crypto.js" });
+            vm.runInThisContext(fs.readFileSync("protocol.js", "utf8"), { filename: "protocol.js" });
+
+            (async () => {
+              const report = await globalThis.TokenLab.runSelfTest();
+              console.log(`${report.passed}/${report.total} assertions passed`);
+              if (!report.ok || report.passed !== 38) {
+                console.error(report.results.filter((r) => !r.pass));
+                process.exit(1);
+              }
+            })().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '
+
+  windows-exe:
+    name: Build & Self-Check Windows Executable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Compile TOKEN-LAB.exe & verify embedded resources
+        shell: pwsh
+        run: .\build-exe.ps1

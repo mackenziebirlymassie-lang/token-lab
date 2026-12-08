@@ -1,9 +1,12 @@
 # TOKEN-LAB
 
+[![CI](https://github.com/mackenziebirlymassie-lang/token-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/mackenziebirlymassie-lang/token-lab/actions/workflows/ci.yml)
+
 Zero-dependency, browser-native **OAuth 2.0 / 2.1, PKCE, DPoP, and JWT exploit sandbox** powered by real Web Crypto (`window.crypto.subtle` RSA-2048, ECDSA P-256, HMAC-SHA256, SHA-256).
 
-- **Live Landing + Sandbox:** Open `index.html` (landing) or `app.html` (sandbox) directly via `file://` or any static host (Vercel-ready).
-- **Windows Desktop Executable:** Download the standalone 187 KB `TOKEN-LAB.exe` from [GitHub Releases](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest) or build from source.
+- **Live Site:** [https://token-lab-gamma.vercel.app](https://token-lab-gamma.vercel.app) ([/sandbox](https://token-lab-gamma.vercel.app/sandbox))
+- **Offline / Portable:** Open `index.html` or `app.html` directly via `file://` or any static host.
+- **Windows Desktop Executable:** Download the standalone 192 KB `TOKEN-LAB.exe` from [GitHub Releases](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest) or build from source.
 
 ## Features
 
@@ -25,8 +28,8 @@ Zero-dependency, browser-native **OAuth 2.0 / 2.1, PKCE, DPoP, and JWT exploit s
 
 ## Windows `.exe` Download & Build
 
-- **Download:** [`TOKEN-LAB.exe` (v1.2.0, 187 KB)](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe)
-  - SHA-256: `F7DF5CA599F4F9DFEDB31BD0605709789CFFB4648D2350A5FC10510AAC2A1BAB`
+- **Download:** [`TOKEN-LAB.exe` (v1.2.0, 192 KB)](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe)
+  - SHA-256: `F2D45493ECED78D5015C3404FC1742DF32AF8FE57B54A2C6A3B685EBF204DF2B`
   - Verify in PowerShell: `Get-FileHash TOKEN-LAB.exe -Algorithm SHA256`
 - **Build from Source (Windows `.NET Framework 4.x` + Node):**
   ```powershell
@@ -49,8 +52,12 @@ console.log(`${report.passed}/${report.total} passed`, report);
 ## Project Layout
 
 ```text
-├── index.html          # Public landing page & Windows .exe download
+├── .github/workflows/
+│   └── ci.yml          # Node 24 38-check matrix, CSS check & Windows .exe build CI
+├── index.html          # Editorial Security Blueprint landing page & live hero bench
 ├── landing.css         # Landing page styles (dark + WCAG AA light theme)
+├── landing.js          # Hero Web Crypto bench, gliding pills & ledger filters
+├── og-image.png        # 1200x630 OpenGraph / Twitter social preview card
 ├── app.html            # 4-zone interactive security workbench
 ├── style.css           # Workbench styles (dark + WCAG AA light theme)
 ├── crypto.js           # Web Crypto engine & External JWT Auditor

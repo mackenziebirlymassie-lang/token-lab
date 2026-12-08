@@ -59,9 +59,20 @@
     verifyTimer: null,
     lastOpenerEl: null,
     wtIndex: -1,
+    lastRenderedExchangeCount: 0,
+    drawerCloseTimer: null,
+    wtCloseTimer: null,
     defenseRefs: {},
     scenarioRefs: {}
   };
+
+  const reducedMotionQuery = root.matchMedia
+    ? root.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches: false };
+
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
 
   function safeStorageGet(key) {
     try {
@@ -79,13 +90,22 @@
     }
   }
 
-  function applyTheme(theme) {
+  function applyTheme(theme, suppressTransitions) {
     const t = theme === "light" ? "light" : "dark";
+    if (suppressTransitions) {
+      document.documentElement.setAttribute("data-theme-switching", "true");
+    }
     document.documentElement.setAttribute("data-theme", t);
     const btn = $("btn-theme-toggle");
     btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
     btn.setAttribute("aria-pressed", String(t === "light"));
     safeStorageSet("tokenlab.theme", t);
+    if (suppressTransitions) {
+      void document.body.offsetHeight;
+      requestAnimationFrame(() => {
+        document.documentElement.removeAttribute("data-theme-switching");
+      });
+    }
   }
 
   function escapeHtml(str) {
@@ -136,7 +156,7 @@
     pill.className = "badge mono " + (
       comp.status === "HARDENED" ? "badge-safe" : comp.status === "PARTIAL" ? "badge-warn" : "badge-danger"
     );
-    bar.style.width = `${Math.round((comp.score / comp.total) * 100)}%`;
+    bar.style.transform = `scaleX(${Math.max(0, Math.min(1, comp.score / comp.total))})`;
   }
 
   function buildDefensesOnce() {
@@ -371,6 +391,8 @@
     g.innerHTML = "";
     const rogueBadge = $("rogue-idp-badge");
     const exchanges = state.flowSession ? state.flowSession.exchanges : [];
+    const prevCount = state.lastRenderedExchangeCount || 0;
+    const animateNew = !prefersReducedMotion();
     const showRogue = state.activeScenarioId === "idp_mixup" ||
       exchanges.some((e) => e.actorFrom === "ROGUE_IDP" || e.actorTo === "ROGUE_IDP");
     rogueBadge.hidden = !showRogue;
@@ -392,13 +414,22 @@
       const kind = VALID_KINDS.has(ex.kind) ? ex.kind : "legit";
       const cls = `flow-line flow-${kind}`;
       const marker = `url(#arrow-${kind})`;
+      const targetGroup = (animateNew && idx >= prevCount)
+        ? (() => {
+            const entryG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            entryG.setAttribute("class", "flow-entry");
+            entryG.style.setProperty("--flow-dir", x2 >= x1 ? "-10px" : "10px");
+            g.appendChild(entryG);
+            return entryG;
+          })()
+        : g;
 
       if (x1 === x2) {
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", `M ${x1} ${y - 8} C ${x1 + 52} ${y - 8}, ${x1 + 52} ${y + 14}, ${x1 + 4} ${y + 14}`);
         path.setAttribute("class", cls);
         path.setAttribute("marker-end", marker);
-        g.appendChild(path);
+        targetGroup.appendChild(path);
       } else {
         const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
         line.setAttribute("x1", String(x1));
@@ -407,7 +438,7 @@
         line.setAttribute("y2", String(y));
         line.setAttribute("class", cls);
         line.setAttribute("marker-end", marker);
-        g.appendChild(line);
+        targetGroup.appendChild(line);
       }
 
       const shortPath = (ex.request.url || "").replace(/^https?:\/\/[^/]+/, "");
@@ -423,7 +454,7 @@
       pill.setAttribute("height", "16");
       pill.setAttribute("rx", "2");
       pill.setAttribute("class", "step-badge-bg");
-      g.appendChild(pill);
+      targetGroup.appendChild(pill);
 
       const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
       text.setAttribute("x", String(labelX));
@@ -431,8 +462,9 @@
       text.setAttribute("text-anchor", "middle");
       text.setAttribute("class", "flow-step-text");
       text.textContent = labelText;
-      g.appendChild(text);
+      targetGroup.appendChild(text);
     });
+    state.lastRenderedExchangeCount = exchanges.length;
   }
 
   function renderPkceVisualizer() {
@@ -543,6 +575,7 @@
     stopAutoRun();
     if (clearDiff) state.lastBreachDiff = null;
     state.activeScenarioId = scenarioId;
+    state.lastRenderedExchangeCount = 0;
     state.flowSession = P.createFlowSession(scenarioId, state.policy, state.keys);
     syncScenarios();
     renderFlowAll();
@@ -772,9 +805,12 @@
   // --- Drawer, Walkthrough & Import Validation ---
 
   function openJwksDrawer() {
+    clearTimeout(state.drawerCloseTimer);
     state.lastOpenerEl = document.activeElement;
     const drawer = $("jwks-drawer");
     drawer.hidden = false;
+    void drawer.offsetWidth;
+    drawer.setAttribute("data-open", "true");
     $("btn-jwks-drawer").setAttribute("aria-expanded", "true");
     $("jwks-close").focus();
   }
@@ -782,10 +818,20 @@
   function closeJwksDrawer() {
     const drawer = $("jwks-drawer");
     if (drawer.hidden) return;
-    drawer.hidden = true;
+    clearTimeout(state.drawerCloseTimer);
+    drawer.setAttribute("data-open", "false");
     $("btn-jwks-drawer").setAttribute("aria-expanded", "false");
     if (state.lastOpenerEl && typeof state.lastOpenerEl.focus === "function") {
       state.lastOpenerEl.focus();
+    }
+    if (prefersReducedMotion()) {
+      drawer.hidden = true;
+    } else {
+      state.drawerCloseTimer = setTimeout(() => {
+        if (drawer.getAttribute("data-open") !== "true") {
+          drawer.hidden = true;
+        }
+      }, 250);
     }
   }
 
@@ -797,9 +843,18 @@
 
   function showWalkthroughStep(index) {
     clearWalkthroughHighlight();
+    clearTimeout(state.wtCloseTimer);
+    const pop = $("walkthrough-popover");
     if (index < 0 || index >= WALKTHROUGH_STEPS.length) {
       state.wtIndex = -1;
-      $("walkthrough-popover").hidden = true;
+      pop.setAttribute("data-open", "false");
+      if (prefersReducedMotion()) {
+        pop.hidden = true;
+      } else {
+        state.wtCloseTimer = setTimeout(() => {
+          if (pop.getAttribute("data-open") !== "true") pop.hidden = true;
+        }, 210);
+      }
       return;
     }
     state.wtIndex = index;
@@ -809,7 +864,9 @@
     $("wt-body").textContent = step.body;
     $("wt-prev").disabled = index === 0;
     $("wt-next").textContent = index === WALKTHROUGH_STEPS.length - 1 ? "Finish" : "Next";
-    $("walkthrough-popover").hidden = false;
+    pop.hidden = false;
+    void pop.offsetWidth;
+    pop.setAttribute("data-open", "true");
 
     const target = $(step.targetId);
     if (target) {
@@ -894,7 +951,7 @@
   function bindEvents() {
     $("btn-theme-toggle").addEventListener("click", () => {
       const curr = document.documentElement.getAttribute("data-theme");
-      applyTheme(curr === "dark" ? "light" : "dark");
+      applyTheme(curr === "dark" ? "light" : "dark", true);
     });
 
     $("btn-rotate-keys").addEventListener("click", async () => {
@@ -930,6 +987,7 @@
         return;
       }
       if (!state.flowSession || state.flowSession.done) {
+        state.lastRenderedExchangeCount = 0;
         state.flowSession = P.createFlowSession(state.activeScenarioId, state.policy, state.keys);
         renderFlowAll();
       }
@@ -941,6 +999,7 @@
     $("btn-reset-trace").addEventListener("click", () => {
       stopAutoRun();
       state.lastBreachDiff = null;
+      state.lastRenderedExchangeCount = 0;
       state.flowSession = null;
       renderFlowAll();
     });
@@ -1075,6 +1134,7 @@
                 data: null
               };
 
+          state.lastRenderedExchangeCount = 0;
           // Imported traces are read-only snapshots (`done: true`) so stepping cannot crash on missing live closures.
           state.flowSession = {
             scenarioId: state.activeScenarioId || "imported",

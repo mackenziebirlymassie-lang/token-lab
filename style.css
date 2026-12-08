@@ -64,6 +64,14 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-move: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 *,
@@ -165,9 +173,11 @@ body {
 }
 
 .compliance-fill {
+  width: 100%;
   height: 100%;
+  transform-origin: left center;
   background: var(--status-safe-fg);
-  transition: width 160ms ease;
+  transition: transform 180ms var(--ease-enter);
 }
 
 /* Badges */
@@ -230,11 +240,21 @@ body {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 150ms var(--ease-enter), background-color 140ms ease, border-color 140ms ease;
 }
 
-.btn:hover:not(:disabled) {
-  border-color: var(--text-muted);
-  background: var(--bg-surface);
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    border-color: var(--text-muted);
+    background: var(--bg-surface);
+  }
 }
 
 .btn:disabled {
@@ -260,9 +280,11 @@ body {
   border-color: var(--accent-primary);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
 }
 
 .btn-block {
@@ -440,6 +462,14 @@ body {
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 150ms var(--ease-enter), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.switch-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0ms;
 }
 
 .switch-btn[aria-checked="true"] {
@@ -477,6 +507,14 @@ body {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 150ms var(--ease-enter), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.seg-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0ms;
 }
 
 .seg-btn[aria-pressed="true"] {
@@ -499,10 +537,20 @@ body {
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 150ms var(--ease-enter), border-color 140ms ease, background-color 140ms ease;
 }
 
-.scenario-card:hover {
-  border-color: var(--border-strong);
+.scenario-card:active {
+  transform: scale(0.985);
+  transition-duration: 0ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scenario-card:hover {
+    border-color: var(--border-strong);
+  }
 }
 
 .scenario-card.active {
@@ -662,6 +710,23 @@ body {
   font-weight: 700;
 }
 
+@keyframes swimlaneFlowIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--flow-dir, -10px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.flow-entry {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: swimlaneFlowIn 220ms var(--ease-enter) both;
+}
+
 .flow-line {
   fill: none;
   stroke-width: 2.2;
@@ -774,9 +839,17 @@ body {
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
   min-height: 36px;
   padding: 4px 0;
   overflow-wrap: anywhere;
+  transition: transform 140ms var(--ease-enter);
+}
+
+.wire-toggle:active {
+  transform: scale(0.992);
+  transition-duration: 0ms;
 }
 
 .wire-body {
@@ -964,6 +1037,14 @@ body {
   display: flex;
   flex-direction: column;
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.45);
+  transform: translateX(100%);
+  opacity: 0;
+  transition: transform 240ms var(--ease-move), opacity 180ms ease;
+}
+
+.drawer[data-open="true"] {
+  transform: translateX(0);
+  opacity: 1;
 }
 
 .drawer-header {
@@ -1000,6 +1081,14 @@ body {
   border: 2px solid var(--accent-primary);
   border-radius: var(--radius-md);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms var(--ease-enter), transform 200ms var(--ease-enter);
+}
+
+.walkthrough-popover[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .wt-head,
@@ -1116,11 +1205,22 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
+  .flow-entry {
+    animation: none;
+  }
+
+  .drawer,
+  .walkthrough-popover,
+  .compliance-fill {
+    transition-duration: 0ms;
+  }
+
+  .btn:active:not(:disabled),
+  .switch-btn:active,
+  .seg-btn:active,
+  .scenario-card:active,
+  .wire-toggle:active {
+    transform: none;
   }
 }
 
