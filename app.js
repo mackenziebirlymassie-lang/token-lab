@@ -483,7 +483,7 @@
       body.innerHTML =
         `<span class="field-label">Request (${escapeHtml(ex.timestamp)})</span>` +
         `<pre class="mono code-block">${escapeHtml(JSON.stringify(ex.request, null, 2))}</pre>` +
-        `<span class="field-label" style="display:block;margin-top:8px;">Response</span>` +
+        `<span class="field-label wire-response-label">Response</span>` +
         `<pre class="mono code-block">${escapeHtml(JSON.stringify(ex.response, null, 2))}</pre>`;
 
       toggleBtn.addEventListener("click", () => {

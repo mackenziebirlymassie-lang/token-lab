@@ -6,7 +6,7 @@ Zero-dependency, browser-native **OAuth 2.0 / 2.1, PKCE, DPoP, and JWT exploit s
 
 - **Live Site:** [https://token-lab-gamma.vercel.app](https://token-lab-gamma.vercel.app) ([/sandbox](https://token-lab-gamma.vercel.app/sandbox))
 - **Offline / Portable:** Open `index.html` or `app.html` directly via `file://` or any static host.
-- **Windows Desktop Executable:** Download the standalone 194 KB `TOKEN-LAB.exe` from [GitHub Releases](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest) or build from source.
+- **Windows Desktop Executable:** Download the standalone 195 KB `TOKEN-LAB.exe` from [GitHub Releases](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest) or build from source.
 
 ## Features
 
@@ -28,8 +28,8 @@ Zero-dependency, browser-native **OAuth 2.0 / 2.1, PKCE, DPoP, and JWT exploit s
 
 ## Windows `.exe` Download & Build
 
-- **Download:** [`TOKEN-LAB.exe` (v1.2.0, 194 KB)](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe)
-  - SHA-256: `C8968C7A496D0A0108D59652061DD77CB1D3270DB8015710F645CE356EF18B92`
+- **Download:** [`TOKEN-LAB.exe` (v1.2.0, 195 KB)](https://github.com/mackenziebirlymassie-lang/token-lab/releases/latest/download/TOKEN-LAB.exe)
+  - SHA-256: `779E0DE5FFB203B9502951C96AC2333D3F73ED83D9C8E6CD50D14F420BBE402E`
   - Verify in PowerShell: `Get-FileHash TOKEN-LAB.exe -Algorithm SHA256`
 - **Build from Source (Windows `.NET Framework 4.x` + Node):**
   ```powershell

@@ -858,6 +858,11 @@ body {
   background: var(--bg-elevated);
 }
 
+.wire-response-label {
+  display: block;
+  margin-top: 8px;
+}
+
 .code-block,
 .probe-output {
   margin: 4px 0 0;

@@ -37,7 +37,15 @@ function loadVercelHeaders() {
   const cfg = JSON.parse(fs.readFileSync(path.join(REPO_DIR, "vercel.json"), "utf8"));
   const globalRule = cfg.headers.find((h) => h.source === "/(.*)");
   const sandboxRule = cfg.headers.find((h) => h.source.includes("sandbox"));
-  const toMap = (rule) => Object.fromEntries((rule?.headers || []).map((x) => [x.key, x.value]));
+  const toMap = (rule) => {
+    const map = {};
+    for (const h of rule?.headers || []) {
+      map[h.key] = h.key === "Content-Security-Policy"
+        ? h.value.replace(/;\s*upgrade-insecure-requests\b/gi, "")
+        : h.value;
+    }
+    return map;
+  };
   const baseHeaders = toMap(globalRule);
   const sandboxHeaders = { ...baseHeaders, ...toMap(sandboxRule) };
   return { baseHeaders, sandboxHeaders };
@@ -250,6 +258,8 @@ async function main() {
       await new Promise((r) => setTimeout(r, 100));
     }
 
+    const appHtml = fs.readFileSync(path.join(REPO_DIR, "app.html"), "utf8");
+    assert.strictEqual(/\sstyle\s*=/.test(appHtml), false, "app.html must not contain static style= attributes");
     assert(await evalJs(`document.getElementById("compliance-bar").style.transform.startsWith("scaleX(")`));
     await evalJs(`document.getElementById("btn-jwks-drawer").click()`);
     assert.strictEqual(await evalJs(`document.getElementById("jwks-drawer").dataset.open`), "true");

@@ -26,8 +26,9 @@ namespace TokenLabDesktop
     internal static class Program
     {
         private const string LoopbackCsp =
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
-            "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+            "default-src 'self'; script-src 'self'; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; " +
+            "font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'none'; " +
+            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
         private static readonly Dictionary<string, AssetEntry> Assets = new Dictionary<string, AssetEntry>(StringComparer.Ordinal);
         private static volatile bool _running = true;
         private static TcpListener _listener;
@@ -255,6 +256,8 @@ namespace TokenLabDesktop
                 "X-Content-Type-Options: nosniff\r\n" +
                 "X-Frame-Options: DENY\r\n" +
                 "Referrer-Policy: no-referrer\r\n" +
+                "Cross-Origin-Opener-Policy: same-origin\r\n" +
+                "Cross-Origin-Resource-Policy: same-origin\r\n" +
                 "Content-Security-Policy: {4}\r\n" +
                 "Connection: close\r\n\r\n",
                 statusCode,
@@ -357,7 +360,11 @@ namespace TokenLabDesktop
                         int actualBytes = (int)ms.Length;
                         int expectedBytes = Assets[route].Bytes.Length;
                         string csp = res.Headers["Content-Security-Policy"] ?? "";
-                        bool headersOk = res.Headers["X-Content-Type-Options"] == "nosniff" && csp.Contains("script-src 'self'");
+                        bool headersOk = res.Headers["X-Content-Type-Options"] == "nosniff" &&
+                            res.Headers["Cross-Origin-Opener-Policy"] == "same-origin" &&
+                            csp.Contains("script-src 'self'") &&
+                            csp.Contains("style-src-elem 'self'") &&
+                            csp.Contains("frame-src 'none'");
                         bool ok = res.StatusCode == HttpStatusCode.OK && actualBytes == expectedBytes && actualBytes > 0 && headersOk;
                         if (!ok) allOk = false;
                         report.AppendFormat("{0} | GET {1} -> {2} ({3}/{4} bytes){5}",
